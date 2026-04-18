@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Yango Expert — Pilotez votre rentabilité VTC à Dakar</title>
+<meta name="description" content="La première app de gestion financière pour chauffeurs VTC à Dakar. Profit net en temps réel, détection automatique Yango, export PDF propriétaire."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --noir: #080A0E;
+  --noir2: #10131A;
+  --vert: #00E676;
+  --vert2: #00C853;
+  --blanc: #FFFFFF;
+  --gris: #F4F5F7;
+  --gris2: #E8EAED;
+  --texte: #1A1D23;
+  --muted: #6B7280;
+  --border: rgba(255,255,255,.08);
+  --orange: #FF6D00;
+  --bleu: #2979FF;
+  --rouge: #F44336;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;color:var(--texte);overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Syne',sans-serif}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 6vw;height:64px;display:flex;align-items:center;justify-content:space-between;transition:all .3s}
+nav.scrolled{background:rgba(8,10,14,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:var(--blanc);text-decoration:none}
+.logo-mark{width:36px;height:36px;background:var(--vert);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.logo-mark svg{width:20px;height:20px}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{color:rgba(255,255,255,.6);text-decoration:none;font-size:14px;font-weight:500;transition:.2s}
+.nav-links a:hover{color:var(--blanc)}
+.nav-cta{background:var(--vert);color:var(--noir);font-weight:700;font-size:13px;padding:10px 22px;border-radius:50px;text-decoration:none;transition:.2s;font-family:'Syne',sans-serif}
+.nav-cta:hover{background:#00ff88;transform:scale(1.04)}
+
+/* ── HERO ── */
+.hero{background:var(--noir);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:100px 6vw 80px;position:relative;overflow:hidden;text-align:center}
+.hero-glow{position:absolute;top:20%;left:50%;transform:translateX(-50%);width:600px;height:400px;background:radial-gradient(ellipse,rgba(0,230,118,.12) 0%,transparent 70%);pointer-events:none}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none}
+.hero-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.25);border-radius:50px;padding:6px 16px;margin-bottom:32px;color:var(--vert);font-size:12px;font-weight:600;letter-spacing:.5px}
+.hero-chip-dot{width:6px;height:6px;border-radius:50%;background:var(--vert);animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-size:clamp(40px,7vw,88px);font-weight:900;color:var(--blanc);line-height:.98;letter-spacing:-3px;margin-bottom:28px;max-width:900px}
+.hero h1 .accent{color:var(--vert);display:block}
+.hero-sub{font-size:clamp(16px,2vw,20px);color:rgba(255,255,255,.55);max-width:560px;line-height:1.7;margin:0 auto 48px}
+.hero-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:72px}
+.btn-hero-primary{display:inline-flex;align-items:center;gap:10px;background:var(--vert);color:var(--noir);font-family:'Syne',sans-serif;font-weight:800;font-size:15px;padding:16px 32px;border-radius:50px;text-decoration:none;transition:.25s}
+.btn-hero-primary:hover{background:#00ff88;transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,230,118,.3)}
+.btn-hero-secondary{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);color:var(--blanc);font-family:'Syne',sans-serif;font-weight:700;font-size:15px;padding:16px 32px;border-radius:50px;text-decoration:none;border:1px solid rgba(255,255,255,.12);transition:.25s}
+.btn-hero-secondary:hover{background:rgba(255,255,255,.12);transform:translateY(-3px)}
+.hero-proof{display:flex;align-items:center;gap:24px;justify-content:center;flex-wrap:wrap}
+.proof-item{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.4);font-size:13px;font-weight:500}
+.proof-sep{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.2)}
+
+/* ── TICKER ── */
+.ticker-wrap{background:rgba(0,230,118,.06);border-top:1px solid rgba(0,230,118,.12);border-bottom:1px solid rgba(0,230,118,.12);padding:14px 0;overflow:hidden}
+.ticker-track{display:flex;animation:scroll 28s linear infinite;white-space:nowrap}
+.ticker-track span{font-size:13px;color:rgba(255,255,255,.5);font-weight:600;padding:0 28px}
+.ticker-track span strong{color:var(--vert)}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── SECTIONS CLAIRES ── */
+section{padding:96px 6vw}
+.section-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;padding:6px 14px;border-radius:50px;margin-bottom:20px}
+.tag-dark{background:rgba(0,230,118,.08);color:var(--vert2);border:1px solid rgba(0,230,118,.2)}
+.tag-light{background:rgba(41,121,255,.08);color:var(--bleu);border:1px solid rgba(41,121,255,.2)}
+.section-title{font-size:clamp(30px,4vw,52px);font-weight:900;letter-spacing:-1.5px;line-height:1.05;margin-bottom:16px}
+.section-sub{font-size:17px;color:var(--muted);line-height:1.65;max-width:560px}
+
+/* ── PROBLÈME / SOLUTION ── */
+.ps{background:var(--blanc)}
+.ps-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start;max-width:1200px;margin:0 auto}
+@media(max-width:768px){.ps-grid{grid-template-columns:1fr}.nav-links{display:none}}
+.issue-stack{display:flex;flex-direction:column;gap:12px;margin-top:32px}
+.issue-card{display:flex;gap:14px;padding:16px;border-radius:16px;border:1px solid #FECACA;background:#FFF5F5}
+.issue-card .ico{width:32px;height:32px;border-radius:10px;background:#FEE2E2;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.issue-card h4{font-size:14px;font-weight:700;color:#991B1B;margin-bottom:4px;font-family:'Syne',sans-serif}
+.issue-card p{font-size:12px;color:#B45309;line-height:1.5}
+.fix-card{display:flex;gap:14px;padding:16px;border-radius:16px;border:1px solid #BBF7D0;background:#F0FFF4}
+.fix-card .ico{width:32px;height:32px;border-radius:10px;background:#D1FAE5;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.fix-card h4{font-size:14px;font-weight:700;color:#14532D;margin-bottom:4px;font-family:'Syne',sans-serif}
+.fix-card p{font-size:12px;color:#065F46;line-height:1.5}
+
+/* ── FORMULE ── */
+.formula-section{background:var(--noir);padding:96px 6vw;text-align:center}
+.formula-section .section-title{color:var(--blanc)}
+.formula-section .section-sub{color:rgba(255,255,255,.5);margin:0 auto 56px}
+.formula-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:56px}
+.f-pill{padding:14px 22px;border-radius:14px;font-family:'Syne',sans-serif;font-weight:800;font-size:15px;text-align:center;min-width:130px}
+.f-pill .label{font-size:10px;font-weight:600;opacity:.6;margin-bottom:4px;letter-spacing:.5px}
+.f-pill .val{font-size:22px;font-weight:900;display:block}
+.fp-blue{background:rgba(41,121,255,.1);border:1px solid rgba(41,121,255,.25);color:#82B1FF}
+.fp-red{background:rgba(244,67,54,.08);border:1px solid rgba(244,67,54,.2);color:#FF8A80}
+.fp-green{background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.25);color:var(--vert)}
+.f-op{font-size:28px;font-weight:900;color:rgba(255,255,255,.25);font-family:'Syne',sans-serif}
+.f-eq{font-size:28px;font-weight:900;color:var(--vert);font-family:'Syne',sans-serif}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:900px;margin:0 auto}
+@media(max-width:600px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+.stat-card{background:var(--noir2);border:1px solid var(--border);border-radius:20px;padding:24px;text-align:center}
+.stat-n{font-family:'Syne',sans-serif;font-size:36px;font-weight:900;letter-spacing:-1.5px;margin-bottom:6px;display:block}
+.stat-l{font-size:12px;color:rgba(255,255,255,.4)}
+
+/* ── FEATURES ── */
+.features{background:var(--gris)}
+.features-header{text-align:center;max-width:620px;margin:0 auto 64px}
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1200px;margin:0 auto}
+@media(max-width:900px){.bento{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.bento{grid-template-columns:1fr}}
+.bcard{background:var(--blanc);border-radius:20px;padding:28px;border:1px solid var(--gris2);transition:.3s;cursor:default}
+.bcard:hover{transform:translateY(-4px);box-shadow:0 20px 60px rgba(0,0,0,.08);border-color:transparent}
+.bcard.wide{grid-column:span 2}
+@media(max-width:900px){.bcard.wide{grid-column:span 1}}
+.bcard-ico{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;font-size:20px}
+.ico-g{background:rgba(0,230,118,.1)}
+.ico-b{background:rgba(41,121,255,.08)}
+.ico-o{background:rgba(255,109,0,.08)}
+.ico-p{background:rgba(156,39,176,.08)}
+.bcard h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:8px;color:var(--texte)}
+.bcard p{font-size:13px;color:var(--muted);line-height:1.65}
+.bcard-badge{display:inline-block;margin-top:14px;font-size:10px;font-weight:700;padding:4px 10px;border-radius:20px;letter-spacing:.5px}
+.bb-g{background:rgba(0,230,118,.1);color:#16A34A}
+.bb-b{background:rgba(41,121,255,.08);color:#2563EB}
+.bb-o{background:rgba(255,109,0,.08);color:#EA580C}
+.bb-p{background:rgba(156,39,176,.08);color:#7C3AED}
+
+/* ── TESTIMONIALS ── */
+.testi{background:var(--blanc)}
+.testi-header{text-align:center;margin-bottom:56px}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1100px;margin:0 auto}
+@media(max-width:800px){.testi-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){.testi-grid{grid-template-columns:1fr}}
+.tcard{background:var(--gris);border-radius:20px;padding:24px;border:1px solid var(--gris2)}
+.tcard-stars{color:#F59E0B;font-size:14px;letter-spacing:2px;margin-bottom:14px}
+.tcard-text{font-size:14px;color:var(--texte);line-height:1.7;font-style:italic;margin-bottom:18px}
+.tcard-author{display:flex;align-items:center;gap:10px}
+.tcard-ava{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:15px}
+.ava-g{background:linear-gradient(135deg,#00E676,#00BCD4);color:#003}
+.ava-o{background:linear-gradient(135deg,#FF6D00,#FFB300);color:#300}
+.ava-b{background:linear-gradient(135deg,#2979FF,#00E5FF);color:#001}
+.tcard-name{font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:var(--texte)}
+.tcard-role{font-size:11px;color:var(--muted)}
+
+/* ── PRICING ── */
+.pricing{background:var(--gris)}
+.pricing-header{text-align:center;margin-bottom:56px}
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1000px;margin:0 auto}
+@media(max-width:750px){.pricing-grid{grid-template-columns:1fr}}
+.plan{background:var(--blanc);border-radius:24px;padding:32px;border:1px solid var(--gris2);position:relative}
+.plan.featured{border:2px solid var(--texte);background:var(--noir)}
+.plan-badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--texte);color:var(--blanc);font-family:'Syne',sans-serif;font-size:10px;font-weight:800;padding:5px 16px;border-radius:50px;white-space:nowrap;letter-spacing:.5px}
+.plan-name{font-family:'Syne',sans-serif;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:10px}
+.plan.featured .plan-name,.plan.featured .plan-price,.plan.featured .plan-period{color:var(--blanc)}
+.plan.featured .plan-feat{color:rgba(255,255,255,.7)}
+.plan.featured .feat-no{color:rgba(255,255,255,.25)}
+.plan-name.free{color:var(--muted)}
+.plan-name.prem{color:var(--texte)}
+.plan-name.ann{color:#F59E0B}
+.plan-price{font-family:'Syne',sans-serif;font-size:42px;font-weight:900;letter-spacing:-2px;color:var(--texte)}
+.plan-period{font-size:12px;color:var(--muted);margin-bottom:24px}
+.plan-feats{display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+.plan-feat{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--texte)}
+.feat-ok{color:#16A34A;font-size:13px;font-weight:700}
+.feat-no{color:var(--gris2);font-size:13px}
+.plan-btn{display:block;text-align:center;padding:13px;border-radius:50px;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;text-decoration:none;transition:.2s}
+.pb-free{background:var(--gris);color:var(--muted);border:1px solid var(--gris2)}
+.pb-free:hover{border-color:var(--texte);color:var(--texte)}
+.pb-prem{background:var(--vert);color:var(--noir)}
+.pb-prem:hover{background:#00ff88}
+.pb-ann{background:rgba(245,158,11,.1);color:#B45309;border:1px solid rgba(245,158,11,.25)}
+.pb-ann:hover{background:rgba(245,158,11,.2)}
+.pay-methods{display:flex;justify-content:center;gap:10px;margin-top:32px;flex-wrap:wrap}
+.pay-pill{display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:10px;background:var(--blanc);border:1px solid var(--gris2);font-size:12px;font-weight:700}
+.pay-dot{width:9px;height:9px;border-radius:50%}
+
+/* ── CTA FINAL ── */
+.cta-final{background:var(--noir);padding:96px 6vw;text-align:center;position:relative;overflow:hidden}
+.cta-final .glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:800px;height:500px;background:radial-gradient(ellipse,rgba(0,230,118,.08) 0%,transparent 70%);pointer-events:none}
+.cta-final h2{font-family:'Syne',sans-serif;font-size:clamp(32px,5vw,64px);font-weight:900;letter-spacing:-2px;color:var(--blanc);margin-bottom:16px;position:relative}
+.cta-final p{font-size:17px;color:rgba(255,255,255,.5);margin-bottom:48px;position:relative}
+.cta-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative}
+.store-btn{display:flex;align-items:center;gap:12px;padding:14px 26px;border-radius:16px;text-decoration:none;transition:.25s}
+.store-btn:hover{transform:translateY(-3px)}
+.store-main{background:var(--vert)}
+.store-main:hover{background:#00ff88;box-shadow:0 14px 40px rgba(0,230,118,.3)}
+.store-sec{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.store-sec:hover{background:rgba(255,255,255,.12)}
+.store-btn svg{width:24px;height:24px;flex-shrink:0}
+.store-info .l1{font-size:10px;font-weight:500}
+.store-info .l2{font-family:'Syne',sans-serif;font-size:15px;font-weight:800}
+.store-main .l1,.store-main .l2{color:var(--noir)}
+.store-sec .l1,.store-sec .l2{color:var(--blanc)}
+
+/* ── FOOTER ── */
+footer{background:var(--noir2);border-top:1px solid var(--border);padding:32px 6vw}
+.footer-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.footer-links{display:flex;gap:20px;font-size:12px}
+.footer-links a{color:rgba(255,255,255,.35);text-decoration:none;transition:.2s}
+.footer-links a:hover{color:rgba(255,255,255,.7)}
+.footer-copy{font-size:12px;color:rgba(255,255,255,.25)}
+
+/* ── ANIMATIONS SCROLL ── */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav id="nav">
+  <a href="#" class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#080A0E" stroke-width="2.5" stroke-linecap="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    Yango Expert
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Fonctionnalités</a></li>
+    <li><a href="#pricing">Tarifs</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <a href="#download" class="nav-cta">Télécharger gratuitement</a>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero" id="home">
+  <div class="hero-glow"></div>
+  <div class="hero-grid"></div>
+
+  <div class="hero-chip">
+    <span class="hero-chip-dot"></span>
+    Conçu à Dakar, pour les chauffeurs VTC
+  </div>
+
+  <h1>
+    Votre vrai profit net,
+    <span class="accent">calculé en direct.</span>
+  </h1>
+
+  <p class="hero-sub">
+    La première app qui calcule automatiquement ce que vous gardez vraiment — après commission Yango, carburant et versage propriétaire. Pas d'estimation. Des chiffres précis.
+  </p>
+
+  <div class="hero-actions">
+    <a href="#download" class="btn-hero-primary">
+      <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M3.18 23.76c.3.17.64.19.96.08l12.14-6.99-2.61-2.61-10.49 9.52zM2 4.22C2 3.41 2.5 3 3 3l8.54 9-8.54 9.07C2.17 20.6 2 20.23 2 19.78V4.22zm18.13 6.18l-2.46-1.41-2.93 2.93 2.93 2.93 2.48-1.43c.71-.41.71-1.62-.02-2.02zm-16.95 12l10.49-9.52 2.61 2.61-12.14 6.99c-.32.19-.66.21-.96.08l-.01-.16z"/></svg>
+      Google Play — Gratuit
+    </a>
+    <a href="#download" class="btn-hero-secondary">
+      <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      App Store (iOS)
+    </a>
+  </div>
+
+  <div class="hero-proof">
+    <div class="proof-item">⭐⭐⭐⭐⭐ <span>4.8/5 Play Store</span></div>
+    <div class="proof-sep"></div>
+    <div class="proof-item">500+ chauffeurs actifs</div>
+    <div class="proof-sep"></div>
+    <div class="proof-item">Gratuit pour commencer</div>
+  </div>
+</section>
+
+<!-- ── TICKER ── -->
+<div class="ticker-wrap" style="background:var(--noir2)">
+  <div class="ticker-track">
+    <span>⚡ Yango Pro intégré</span><span style="color:rgba(0,230,118,.4)">·</span>
+    <span>📊 Profit en <strong>temps réel</strong></span><span style="color:rgba(0,230,118,.4)">·</span>
+    <span>📱 <strong>Android</strong> & iOS</span><span style="color:rgba(0,230,118,.4)">·</span>
+    <span>💳 Wave · Orange Money · <strong>YAS</strong></span><span style="color:rgba(0,230,118,.4)">·</span>
+    <span>📄 Export <strong>PDF pro</strong></span><span style="color:rgba(0,230,118,.4)">·</span>
+    <span>🌿 Interface <strong>Wolof</strong></span><span style="color:rgba(0,230,118,.4)">·</span>
+    <span>☁️ Mode <strong>hors-ligne</strong></span><span style="color:rgba(0,230,118,.4)">·</span>
+    <span>⚡ Yango Pro intégré</span><span style="color:rgba(0,230,118,.4)">·</span>
+    <span>📊 Profit en <strong>temps réel</strong></span><span style="color:rgba(0,230,118,.4)">·</span>
+    <span>📱 <strong>Android</strong> & iOS</span><span style="color:rgba(0,230,118,.4)">·</span>
+    <span>💳 Wave · Orange Money · <strong>YAS</strong></span><span style="color:rgba(0,230,118,.4)">·</span>
+    <span>📄 Export <strong>PDF pro</strong></span><span style="color:rgba(0,230,118,.4)">·</span>
+    <span>🌿 Interface <strong>Wolof</strong></span><span style="color:rgba(0,230,118,.4)">·</span>
+    <span>☁️ Mode <strong>hors-ligne</strong></span><span style="color:rgba(0,230,118,.4)">·</span>
+  </div>
+</div>
+
+<!-- ── PROBLÈME / SOLUTION ── -->
+<section class="ps" id="problem">
+  <div class="ps-grid">
+    <div class="reveal">
+      <div class="section-tag" style="background:#FEF2F2;color:#B91C1C;border-color:#FECACA">❌ Le problème</div>
+      <h2 class="section-title">Vous perdez de l'argent sans le savoir.</h2>
+      <p class="section-sub">Chaque course cache des coûts que la plupart des chauffeurs n'ont jamais calculés.</p>
+      <div class="issue-stack">
+        <div class="issue-card">
+          <div class="ico">💸</div>
+          <div>
+            <h4>Commission Yango non comptée</h4>
+            <p>2 500 FCFA affichés → 2 000 FCFA réels. 500 FCFA disparaissent à chaque course.</p>
+          </div>
+        </div>
+        <div class="issue-card">
+          <div class="ico">⛽</div>
+          <div>
+            <h4>Carburant jamais calculé par course</h4>
+            <p>8 km = 556 FCFA d'essence. Multipliez par 20 courses par jour. Ça fait beaucoup.</p>
+          </div>
+        </div>
+        <div class="issue-card">
+          <div class="ico">🤝</div>
+          <div>
+            <h4>Versage propriétaire flou</h4>
+            <p>Combien devez-vous vraiment ce mois ? Disputes, malentendus, tensions inutiles.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal" style="transition-delay:.15s">
+      <div class="section-tag tag-dark">✅ La solution</div>
+      <h2 class="section-title">Votre comptabilité en 3 secondes.</h2>
+      <p class="section-sub">Yango Expert automatise tout. Chaque centime est tracé, chaque course analysée.</p>
+      <div class="issue-stack">
+        <div class="fix-card">
+          <div class="ico">⚡</div>
+          <div>
+            <h4>Détection automatique Yango</h4>
+            <p>Chaque notification Yango Pro est capturée. Montant et distance enregistrés sans rien faire.</p>
+          </div>
+        </div>
+        <div class="fix-card">
+          <div class="ico">🧮</div>
+          <div>
+            <h4>Formule du Vrai Net</h4>
+            <p>Brut − Commission − Carburant − Versage = ce que vous gardez vraiment. En temps réel.</p>
+          </div>
+        </div>
+        <div class="fix-card">
+          <div class="ico">🎯</div>
+          <div>
+            <h4>Indicateur GAGNANT / PERDANT</h4>
+            <p>Un regard sur l'écran. Vert = journée rentable. Rouge = il faut agir maintenant.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FORMULE ── -->
+<section class="formula-section" id="formula">
+  <div class="reveal">
+    <div class="section-tag" style="background:rgba(0,230,118,.1);color:var(--vert);border-color:rgba(0,230,118,.2);margin:0 auto 20px">La formule</div>
+    <h2 class="section-title" style="color:var(--blanc);margin-bottom:10px">Ce que vous gardez vraiment.</h2>
+    <p class="section-sub" style="margin:0 auto 48px;text-align:center">Calculé automatiquement à chaque course</p>
+  </div>
+  <div class="formula-row reveal">
+    <div class="f-pill fp-blue"><div class="label">BRUT</div><span class="val">2 500 F</span></div>
+    <div class="f-op">−</div>
+    <div class="f-pill fp-red"><div class="label">COMMISSION</div><span class="val">500 F</span></div>
+    <div class="f-op">−</div>
+    <div class="f-pill fp-red"><div class="label">CARBURANT</div><span class="val">550 F</span></div>
+    <div class="f-op">−</div>
+    <div class="f-pill fp-red"><div class="label">VERSAGE</div><span class="val">475 F</span></div>
+    <div class="f-eq">=</div>
+    <div class="f-pill fp-green"><div class="label">VRAI NET</div><span class="val">975 F</span></div>
+  </div>
+  <div class="stats-grid reveal">
+    <div class="stat-card"><span class="stat-n" style="color:var(--vert)">500+</span><span class="stat-l">Chauffeurs actifs</span></div>
+    <div class="stat-card"><span class="stat-n" style="color:#82B1FF">15M+</span><span class="stat-l">FCFA suivis / mois</span></div>
+    <div class="stat-card"><span class="stat-n" style="color:#FFD740">4.8★</span><span class="stat-l">Note Play Store</span></div>
+    <div class="stat-card"><span class="stat-n" style="color:#FF8A80">+22%</span><span class="stat-l">Profit gagné en plus</span></div>
+  </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<section class="features" id="features">
+  <div class="features-header reveal">
+    <div class="section-tag tag-light" style="display:inline-flex;margin:0 auto 20px">Fonctionnalités</div>
+    <h2 class="section-title">Tout pour un chauffeur professionnel.</h2>
+    <p class="section-sub" style="margin:0 auto">Chaque feature résout un problème réel vécu par les chauffeurs de Dakar.</p>
+  </div>
+  <div class="bento">
+    <div class="bcard reveal">
+      <div class="bcard-ico ico-g">⚡</div>
+      <h3>Live Sync Android</h3>
+      <p>Chaque notification Yango Pro est capturée automatiquement. Zéro saisie manuelle — la course apparaît dans votre dashboard en 1 seconde.</p>
+      <span class="bcard-badge bb-g">AUTOMATIQUE</span>
+    </div>
+    <div class="bcard reveal" style="transition-delay:.07s">
+      <div class="bcard-ico ico-b">📸</div>
+      <h3>Scan OCR iOS</h3>
+      <p>Sur iPhone, photographiez l'écran Yango. GPT-4o extrait le montant et la distance en 2 secondes. Précis à 99%.</p>
+      <span class="bcard-badge bb-b">iOS</span>
+    </div>
+    <div class="bcard reveal" style="transition-delay:.14s">
+      <div class="bcard-ico ico-o">📊</div>
+      <h3>Analytics avancés</h3>
+      <p>Évolution de vos profits par heure, jour, semaine. Identifiez vos meilleures plages horaires et vos zones les plus rentables.</p>
+      <span class="bcard-badge bb-o">PREMIUM</span>
+    </div>
+    <div class="bcard wide reveal" style="transition-delay:.07s">
+      <div class="bcard-ico ico-g">📄</div>
+      <h3>Rapport PDF pour le propriétaire</h3>
+      <p>Générez un rapport mensuel professionnel en 1 clic : toutes les courses, le versage calculé automatiquement, les signatures. Envoyez-le par WhatsApp directement depuis l'app. Fini les disputes de fin de mois.</p>
+      <span class="bcard-badge bb-g">PREMIUM</span>
+    </div>
+    <div class="bcard reveal" style="transition-delay:.14s">
+      <div class="bcard-ico ico-p">☁️</div>
+      <h3>Mode hors-ligne</h3>
+      <p>Pas de réseau ? Toutes les données sont sauvegardées localement et synchronisées dès le retour de la connexion.</p>
+      <span class="bcard-badge bb-p">TOUJOURS DISPO</span>
+    </div>
+    <div class="bcard reveal" style="transition-delay:.21s">
+      <div class="bcard-ico ico-b">🌿</div>
+      <h3>Interface en Wolof</h3>
+      <p>Première app fintech traduite en Wolof. Basculez entre Français et Wolof en 1 tap dans les paramètres.</p>
+      <span class="bcard-badge bb-b">DAKAR 🇸🇳</span>
+    </div>
+    <div class="bcard reveal" style="transition-delay:.07s">
+      <div class="bcard-ico ico-o">🚗</div>
+      <h3>Gestion flotte</h3>
+      <p>Vous êtes propriétaire de plusieurs véhicules ? Suivez les performances de chaque chauffeur en temps réel.</p>
+      <span class="bcard-badge bb-o">ANNUEL</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ── -->
+<section class="testi" id="testi">
+  <div class="testi-header reveal">
+    <div class="section-tag tag-dark" style="display:inline-flex;margin:0 auto 20px">Témoignages</div>
+    <h2 class="section-title">Ce que disent les chauffeurs.</h2>
+  </div>
+  <div class="testi-grid">
+    <div class="tcard reveal">
+      <div class="tcard-stars">★★★★★</div>
+      <p class="tcard-text">"Avant j'avais l'impression de bien gagner. Avec Yango Expert j'ai réalisé que je perdais 35 000 FCFA par mois en carburant non calculé. Maintenant je pilote vraiment mon activité."</p>
+      <div class="tcard-author">
+        <div class="tcard-ava ava-g">M</div>
+        <div><div class="tcard-name">Moussa D.</div><div class="tcard-role">Chauffeur Yango Pro, Almadies</div></div>
+      </div>
+    </div>
+    <div class="tcard reveal" style="transition-delay:.1s">
+      <div class="tcard-stars">★★★★★</div>
+      <p class="tcard-text">"Je gère 3 véhicules. Le module flotte me donne les performances de chaque chauffeur en temps réel. Les rapports PDF ont mis fin aux disputes avec mes chauffeurs."</p>
+      <div class="tcard-author">
+        <div class="tcard-ava ava-o">F</div>
+        <div><div class="tcard-name">Fatou N.</div><div class="tcard-role">Propriétaire de flotte, Dakar</div></div>
+      </div>
+    </div>
+    <div class="tcard reveal" style="transition-delay:.2s">
+      <div class="tcard-stars">★★★★★</div>
+      <p class="tcard-text">"L'app marche même sans internet ! Sur la route de Thiès j'avais plus de réseau, toutes mes courses ont quand même été enregistrées. Incroyable."</p>
+      <div class="tcard-author">
+        <div class="tcard-ava ava-b">I</div>
+        <div><div class="tcard-name">Ibrahima S.</div><div class="tcard-role">Chauffeur Heetch & Yango</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PRICING ── -->
+<section class="pricing" id="pricing">
+  <div class="pricing-header reveal">
+    <div class="section-tag tag-dark" style="display:inline-flex;margin:0 auto 20px">Tarifs</div>
+    <h2 class="section-title">Simple et transparent.</h2>
+    <p class="section-sub" style="margin:0 auto">Payez par Mobile Money sénégalais. Sans carte bancaire.</p>
+  </div>
+  <div class="pricing-grid">
+    <div class="plan reveal">
+      <div class="plan-name free">Gratuit</div>
+      <div class="plan-price">0 <span style="font-size:16px;font-weight:500;color:var(--muted)">FCFA</span></div>
+      <div class="plan-period">Pour toujours</div>
+      <div class="plan-feats">
+        <div class="plan-feat"><span class="feat-ok">✓</span> Dashboard de base</div>
+        <div class="plan-feat"><span class="feat-ok">✓</span> Calcul de rentabilité</div>
+        <div class="plan-feat"><span class="feat-ok">✓</span> Saisie manuelle</div>
+        <div class="plan-feat"><span class="feat-no">✗</span> <span style="color:var(--muted)">Live Sync Android</span></div>
+        <div class="plan-feat"><span class="feat-no">✗</span> <span style="color:var(--muted)">Scan OCR iOS</span></div>
+        <div class="plan-feat"><span class="feat-no">✗</span> <span style="color:var(--muted)">Export PDF</span></div>
+      </div>
+      <a href="#download" class="plan-btn pb-free">Commencer</a>
+    </div>
+    <div class="plan featured reveal" style="transition-delay:.1s">
+      <span class="plan-badge">⭐ Le plus populaire</span>
+      <div class="plan-name prem" style="color:var(--vert)">Premium mensuel</div>
+      <div class="plan-price">2 990 <span style="font-size:16px;font-weight:500;color:rgba(255,255,255,.4)">FCFA</span></div>
+      <div class="plan-period">par mois</div>
+      <div class="plan-feats">
+        <div class="plan-feat"><span class="feat-ok">✓</span> Tout du plan gratuit</div>
+        <div class="plan-feat"><span class="feat-ok">✓</span> <strong>Live Sync Android</strong></div>
+        <div class="plan-feat"><span class="feat-ok">✓</span> <strong>Scan OCR iOS</strong></div>
+        <div class="plan-feat"><span class="feat-ok">✓</span> Export PDF professionnel</div>
+        <div class="plan-feat"><span class="feat-ok">✓</span> Historique 12 mois</div>
+        <div class="plan-feat"><span class="feat-ok">✓</span> Support prioritaire</div>
+      </div>
+      <a href="#download" class="plan-btn pb-prem">Souscrire via Mobile Money</a>
+    </div>
+    <div class="plan reveal" style="transition-delay:.2s">
+      <div class="plan-name ann">Annuel — 30% off</div>
+      <div class="plan-price">24 900 <span style="font-size:16px;font-weight:500;color:var(--muted)">FCFA</span></div>
+      <div class="plan-period">par an · <span style="color:#16A34A;font-weight:700">économisez 10 980 F</span></div>
+      <div class="plan-feats">
+        <div class="plan-feat"><span class="feat-ok">✓</span> Tout du Premium</div>
+        <div class="plan-feat"><span class="feat-ok">✓</span> <strong>Gestion de flotte</strong></div>
+        <div class="plan-feat"><span class="feat-ok">✓</span> Historique illimité</div>
+        <div class="plan-feat"><span class="feat-ok">✓</span> API Webhooks</div>
+        <div class="plan-feat"><span class="feat-ok">✓</span> Accès bêta</div>
+        <div class="plan-feat"><span class="feat-ok">✓</span> Support VIP</div>
+      </div>
+      <a href="#download" class="plan-btn pb-ann">Choisir l'annuel</a>
+    </div>
+  </div>
+  <div class="pay-methods reveal">
+    <div class="pay-pill"><span class="pay-dot" style="background:#00B4FF"></span>Wave</div>
+    <div class="pay-pill"><span class="pay-dot" style="background:#FF6600"></span>Orange Money</div>
+    <div class="pay-pill"><span class="pay-dot" style="background:#1C42A7"></span>YAS</div>
+  </div>
+</section>
+
+<!-- ── FAQ ── -->
+<section style="background:var(--blanc);padding:96px 6vw" id="faq">
+  <div style="max-width:700px;margin:0 auto">
+    <div class="reveal" style="text-align:center;margin-bottom:56px">
+      <div class="section-tag tag-dark" style="display:inline-flex;margin:0 auto 20px">FAQ</div>
+      <h2 class="section-title">Questions fréquentes</h2>
+    </div>
+    <div id="faq-list" class="reveal"></div>
+  </div>
+</section>
+
+<!-- ── CTA FINAL ── -->
+<section class="cta-final" id="download">
+  <div class="glow"></div>
+  <h2 class="reveal">Commencez à piloter<br/>votre rentabilité.</h2>
+  <p class="reveal">Gratuit. Sans engagement. Android & iOS. 500+ chauffeurs à Dakar.</p>
+  <div class="cta-btns reveal">
+    <a href="https://play.google.com" class="store-btn store-main">
+      <svg viewBox="0 0 24 24" fill="#080A0E"><path d="M3.18 23.76c.3.17.64.19.96.08l12.14-6.99-2.61-2.61-10.49 9.52zM2 4.22C2 3.41 2.5 3 3 3l8.54 9-8.54 9.07C2.17 20.6 2 20.23 2 19.78V4.22zm18.13 6.18l-2.46-1.41-2.93 2.93 2.93 2.93 2.48-1.43c.71-.41.71-1.62-.02-2.02zm-16.95 12l10.49-9.52 2.61 2.61-12.14 6.99c-.32.19-.66.21-.96.08l-.01-.16z"/></svg>
+      <div class="store-info"><div class="l1">Télécharger sur</div><div class="l2">Google Play</div></div>
+    </a>
+    <a href="https://apps.apple.com" class="store-btn store-sec">
+      <svg viewBox="0 0 24 24" fill="white"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      <div class="store-info"><div class="l1">Disponible sur</div><div class="l2">App Store</div></div>
+    </a>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <a href="#" class="logo" style="font-size:15px">
+      <div class="logo-mark" style="width:30px;height:30px;border-radius:8px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#080A0E" stroke-width="2.5" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      Yango Expert <span style="font-size:16px">🇸🇳</span>
+    </a>
+    <div class="footer-links">
+      <a href="mailto:contact@yangoexpert.sn">contact@yangoexpert.sn</a>
+      <a href="#">Confidentialité</a>
+      <a href="#">CGU</a>
+    </div>
+    <div class="footer-copy">© 2024 Yango Expert — Dakar</div>
+  </div>
+</footer>
+
+<script>
+// ── Nav scroll ──
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>40);
+});
+
+// ── Reveal on scroll ──
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// ── FAQ ──
+const faqs=[
+  {q:"L'app fonctionne aussi avec Heetch ?",a:"Oui ! Yango Expert supporte Yango Pro (détection automatique via notifications Android), Heetch, et toute autre plateforme en saisie manuelle. Vous pouvez mixer les sources."},
+  {q:"Comment marche le paiement Mobile Money ?",a:"Via PayTech.sn, la passerelle sénégalaise de référence. Sélectionnez votre opérateur (Wave, Orange Money, YAS), confirmez dans votre app Mobile Money. En moins de 2 minutes, votre abonnement est activé."},
+  {q:"Mes données sont-elles sécurisées ?",a:"Vos données sont chiffrées et stockées sur Supabase (infrastructure certifiée ISO 27001). Chaque chauffeur n'accède qu'à ses propres données. Aucune revente de données."},
+  {q:"Ça marche sans internet dans la voiture ?",a:"Oui, mode hors-ligne complet. Toutes les courses sont sauvegardées localement et synchronisées automatiquement dès que vous retrouvez une connexion."},
+  {q:"Je conduis pour un propriétaire — l'app gère le versage ?",a:"C'est une de nos features phares. Configurez votre taux de versage, l'app calcule automatiquement le montant dû à chaque course. En fin de mois, générez un PDF signable en 1 clic."},
+  {q:"Puis-je annuler à tout moment ?",a:"Oui, sans engagement ni justification. L'abonnement reste actif jusqu'à la fin de la période payée. Aucun renouvellement automatique."},
+];
+const fl=document.getElementById('faq-list');
+faqs.forEach((f,i)=>{
+  const d=document.createElement('div');
+  d.style.cssText='border-bottom:1px solid #E8EAED;overflow:hidden';
+  d.innerHTML=`
+    <button onclick="toggleFaq(${i})" style="width:100%;text-align:left;padding:20px 0;display:flex;justify-content:space-between;align-items:center;background:none;border:none;cursor:pointer;font-family:Syne,sans-serif;font-weight:700;font-size:15px;color:#1A1D23;gap:16px">
+      ${f.q}
+      <svg id="fi${i}" width="18" height="18" fill="none" stroke="#6B7280" stroke-width="2.2" viewBox="0 0 24 24" style="flex-shrink:0;transition:.3s"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div id="fa${i}" style="max-height:0;overflow:hidden;transition:max-height .3s ease">
+      <p style="padding:0 0 20px;font-size:14px;color:#6B7280;line-height:1.7">${f.a}</p>
+    </div>`;
+  fl.appendChild(d);
+});
+function toggleFaq(i){
+  faqs.forEach((_,j)=>{
+    const a=document.getElementById('fa'+j),ic=document.getElementById('fi'+j);
+    if(j===i&&a.style.maxHeight==='0px'||j===i&&!a.style.maxHeight){
+      a.style.maxHeight=a.scrollHeight+'px';ic.style.transform='rotate(180deg)';
+    }else{a.style.maxHeight='0px';ic.style.transform='rotate(0deg)';}
+  });
+}
+</script>
+</body>
+</html>
